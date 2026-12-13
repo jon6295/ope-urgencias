@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que funcione sin conexión.
 // Al publicar cambios (p. ej. respuestas nuevas), sube el número de VERSION.
-const VERSION = 'opo-urg-v8';
+const VERSION = 'opo-urg-v9';
 const FILES = [
   './', 'styles.css', 'app.js', 'data.js', 'respuestas.js', 'explicaciones.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',
@@ -28,7 +28,8 @@ const NET_TIMEOUT = 3000;
 function fromNetwork(req) {
   return new Promise((resolve, reject) => {
     const t = setTimeout(() => reject(new Error('timeout')), NET_TIMEOUT);
-    fetch(req).then(r => { clearTimeout(t); resolve(r); }, err => { clearTimeout(t); reject(err); });
+    // no-cache: revalida siempre con el servidor (GitHub Pages cachea 10 min)
+    fetch(req, { cache: 'no-cache' }).then(r => { clearTimeout(t); resolve(r); }, err => { clearTimeout(t); reject(err); });
   });
 }
 

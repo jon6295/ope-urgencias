@@ -106,6 +106,16 @@ const fmtTime = secs => { secs = Math.max(0, Math.round(secs)); const h = Math.f
 const plural = (n, a, b) => `${n} ${n === 1 ? a : b}`;
 const NORM_TEXT = Object.fromEntries(QS.map(q => [q.id, norm(q.q + ' ' + q.o.join(' '))]));
 
+// Copia de seguridad del progreso como archivo .json
+function progressFile() {
+  const blob = new Blob([JSON.stringify({ app: 'opo-urgencias', exported: new Date().toISOString(), state: S })], { type: 'application/json' });
+  return { blob, name: `progreso-ope-urgencias-${todayKey()}.json` };
+}
+function downloadBlob(blob, name) {
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+}
+
 function toast(msg) {
   const t = document.getElementById('toast');
   t.textContent = msg; t.hidden = false;
@@ -981,7 +991,8 @@ VIEWS.settings = () => {
   </div>
   <div class="section-title">Copia de seguridad</div>
   <div class="card list">
-    <button class="row" data-act="export"><span class="ico" style="background:#0a84ff">⇪</span><span class="txt">Exportar mi progreso<small>Guarda un archivo con tu progreso, notas y marcadas</small></span></button>
+    <button class="row" data-act="export"><span class="ico" style="background:#0a84ff">⇪</span><span class="txt">Exportar mi progreso<small>Compártelo por WhatsApp, correo, AirDrop… (progreso, notas y marcadas)</small></span></button>
+    <button class="row" data-act="download"><span class="ico" style="background:#5856d6">⤓</span><span class="txt">Descargar mi progreso<small>Lo guarda en Descargas (en iPhone: app Archivos → Descargas)</small></span></button>
     <label class="row" style="cursor:pointer"><span class="ico" style="background:#34c759">⇩</span><span class="txt">Importar progreso<small>Recupera un archivo exportado antes</small></span>
       <input type="file" accept="application/json,.json" data-import hidden></label>
   </div>
@@ -1172,14 +1183,17 @@ const ACTIONS = {
     save(true); render(); toast('Correcciones quitadas');
   },
   export: async () => {
-    const blob = new Blob([JSON.stringify({ app: 'opo-urgencias', exported: new Date().toISOString(), state: S })], { type: 'application/json' });
-    const name = `progreso-ope-urgencias-${todayKey()}.json`;
+    const { blob, name } = progressFile();
     const file = new File([blob], name, { type: 'application/json' });
     if (navigator.canShare && navigator.canShare({ files: [file] })) {
       try { await navigator.share({ files: [file], title: 'Progreso OPE Urgencias' }); return; } catch (e) { if (e.name === 'AbortError') return; }
     }
-    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = name;
-    document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    downloadBlob(blob, name);
+  },
+  download: () => {
+    const { blob, name } = progressFile();
+    downloadBlob(blob, name);
+    toast('Guardado en Descargas');
   },
   reset: () => {
     if (!confirm('Se borrará todo tu progreso, notas, marcadas y correcciones de este dispositivo. No se puede deshacer. ¿Continuar?')) return;
