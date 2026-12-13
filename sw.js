@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el iPhone para que funcione sin conexión.
 // Al publicar cambios (p. ej. respuestas nuevas), sube el número de VERSION.
-const VERSION = 'opo-urg-v9';
+const VERSION = 'opo-urg-v10';
 const FILES = [
   './', 'styles.css', 'app.js', 'data.js', 'respuestas.js', 'explicaciones.js', 'manifest.webmanifest',
   'icons/icon-192.png', 'icons/icon-512.png', 'icons/apple-touch-icon.png',

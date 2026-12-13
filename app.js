@@ -82,6 +82,19 @@ function load() {
     s.migrE = 'esp-biblio-1';
     if (reset) s.migrNoticeE = reset;
   }
+  // Respuestas específicas que han cambiado de letra después de cargarlas: se ponen a cero
+  // sus resultados (salvo que el usuario la hubiera corregido a mano).
+  const CAMBIOS_E = { 'esp-2026-12-13': ['E252', 'E474'] };
+  s.migrCambios = s.migrCambios || [];
+  for (const k in CAMBIOS_E) {
+    if (s.migrCambios.includes(k)) continue;
+    for (const id of CAMBIOS_E[k]) {
+      const st = s.q[id];
+      if (!st || !st.s || st.ans === 0 || st.ans) continue;
+      st.s = 0; st.c = 0; st.w = 0; st.box = 0; delete st.last; delete st.due; delete st.ts;
+    }
+    s.migrCambios.push(k);
+  }
   return s;
 }
 let saveTimer = null;
