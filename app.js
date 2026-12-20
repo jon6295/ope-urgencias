@@ -84,7 +84,7 @@ function load() {
   }
   // Respuestas específicas que han cambiado de letra después de cargarlas: se ponen a cero
   // sus resultados (salvo que el usuario la hubiera corregido a mano).
-  const CAMBIOS_E = { 'esp-2026-12-13': ['E252', 'E474'] };
+  const CAMBIOS_E = { 'esp-2026-12-13': ['E252', 'E474'], 'esp-2026-12-20': ['E76', 'E145', 'E272', 'E417', 'E459', 'E454', 'E465'] };
   s.migrCambios = s.migrCambios || [];
   for (const k in CAMBIOS_E) {
     if (s.migrCambios.includes(k)) continue;
